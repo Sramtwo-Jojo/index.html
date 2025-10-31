@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eclipse Menu - DUI Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: transparent;
+            color: #d1d1d1;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 850px;
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #2a2a2a;
+            border-radius: 6px;
+            background: rgba(12, 12, 12, 0.96);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .container.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 13px 16px 11px 15px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #1a1a1a;
+            user-select: none;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(90deg, #FF8C00, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-right {
+            font-size: 11px;
+            color: #666;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: flex;
+            gap: 10px;
+            flex: 1;
+            overflow: hidden;
+            padding: 0 10px 10px 10px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            padding: 13px 8px 14px 8px;
+            background: #0e0e0e;
+            border-radius: 5px;
+            border: 1px solid #1b1b1b;
+        }
+
+        .category-item {
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #131313;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            border: 1px solid #1b1b1b;
+            font-size: 18px;
+        }
+
+        .category-item:hover {
+            background: #191919;
+            transform: translateX(2px);
+        }
+
+        .category-item.active {
+            background: #1e1e1e;
+            border-color: #FF8C00;
+            box-shadow: 0 0 8px rgba(255, 140, 0, 0.3);
+        }
+
+        /* Panels */
+        .left-panel {
+            flex: 1;
+            background: #0e0e0e;
+            border-radius: 5px;
+            border: 1px solid #1b1b1b;
+            padding: 11px 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 11px;
+            padding-bottom: 9px;
+            border-bottom: 1px solid #1b1b1b;
+        }
+
+        .panel-header h2 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #c1c1c1;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #FF8C00;
+            box-shadow: 0 0 6px rgba(255, 140, 0, 0.6);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* Options List */
+        .options-list {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+
+        .options-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .options-list::-webkit-scrollbar-track {
+            background: #141414;
+            border-radius: 4px;
+        }
+
+        .options-list::-webkit-scrollbar-thumb {
+            background: #FF8C00;
+            border-radius: 4px;
+        }
+
+        /* Option Item */
+        .option-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 11px 8px 12px;
+            margin-bottom: 5px;
+            background: #131313;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.17s ease;
+            border: 1px solid #1b1b1b;
+        }
+
+        .option-item:hover {
+            background: #181818;
+            border-color: #FF8C00;
+            transform: translateX(2px);
+        }
+
+        .option-label {
+            font-size: 0.8rem;
+            color: #afafaf;
+            font-weight: 400;
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            width: 34px;
+            height: 18px;
+            background: #191919;
+            border-radius: 9px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.19s ease;
+            border: 1px solid #242424;
+        }
+
+        .toggle-switch::before {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #434343;
+            top: 2px;
+            left: 2px;
+            transition: all 0.19s ease;
+        }
+
+        .toggle-switch.active {
+            background: #FF8C00;
+            border-color: #FF8C00;
+        }
+
+        .toggle-switch.active::before {
+            transform: translateX(16px);
+            background: #ffffff;
+            box-shadow: 0 0 7px rgba(255, 255, 255, 0.38);
+        }
+
+        /* Hidden by default */
+        body {
+            display: none;
+        }
+
+        body.visible {
+            display: flex;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="menu-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">🎃 Eclipse Menu</div>
+            <div class="header-right">DUI Mode • F6</div>
+        </header>
+
+        <!-- Menu principal -->
+        <div class="main-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="category-item active" data-category="player" title="Player">👤</div>
+                <div class="category-item" data-category="online" title="Online">🌐</div>
+                <div class="category-item" data-category="server" title="Server">🖥️</div>
+                <div class="category-item" data-category="weapon" title="Weapon">🔫</div>
+                <div class="category-item" data-category="vehicle" title="Vehicle">🚗</div>
+                <div class="category-item" data-category="visual" title="Visual">👁️</div>
+                <div class="category-item" data-category="misc" title="Misc">⚙️</div>
+                <div class="category-item" data-category="settings" title="Settings">🔧</div>
+            </aside>
+
+            <!-- Panel gauche -->
+            <div class="left-panel">
+                <div class="panel-header">
+                    <h2 id="panel-title">Player Options</h2>
+                    <div class="status-indicator"></div>
+                </div>
+                <div class="options-list" id="options-list">
+                    <!-- Options dynamiques -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========================================
+        // DONNÉES DU MENU (extrait de main.lua)
+        // ========================================
+        const menuData = {
+            player: [
+                { label: "God Mode", type: "toggle", command: "godmode" },
+                { label: "Invisible", type: "toggle", command: "invisible" },
+                { label: "Super Jump", type: "toggle", command: "superjump" },
+                { label: "Super Run", type: "toggle", command: "superrun" },
+                { label: "Infinite Stamina", type: "toggle", command: "stamina" },
+                { label: "Heal", type: "action", command: "heal" },
+                { label: "Fill Armor", type: "action", command: "armor" },
+                { label: "Clear Wanted", type: "action", command: "clearwanted" }
+            ],
+            online: [
+                { label: "Off Radar", type: "toggle", command: "offradar" },
+                { label: "Ghost Mode", type: "toggle", command: "ghost" },
+                { label: "Spectate Player", type: "toggle", command: "spectate" },
+                { label: "Teleport to Player", type: "action", command: "tptoplayer" }
+            ],
+            server: [
+                { label: "Fuck Maps", type: "toggle", command: "fuckmaps" },
+                { label: "Effect Server", type: "toggle", command: "effectserver" },
+                { label: "Clear Fuck Props", type: "action", command: "clearfuckprops" }
+            ],
+            weapon: [
+                { label: "Give All Weapons", type: "action", command: "giveweapons" },
+                { label: "Infinite Ammo", type: "toggle", command: "infiniteammo" },
+                { label: "No Recoil", type: "toggle", command: "norecoil" },
+                { label: "One Shot Kill", type: "toggle", command: "oneshotkill" },
+                { label: "Explosive Bullets", type: "toggle", command: "explosivebullets" },
+                { label: "Fire Bullets", type: "toggle", command: "firebullets" }
+            ],
+            vehicle: [
+                { label: "Spawn Vehicle", type: "action", command: "spawnvehicle" },
+                { label: "Delete Vehicle", type: "action", command: "deletevehicle" },
+                { label: "Repair Vehicle", type: "action", command: "repairvehicle" },
+                { label: "Speed Boost", type: "toggle", command: "speedboost" },
+                { label: "Vehicle God Mode", type: "toggle", command: "vehiclegod" },
+                { label: "Rainbow Neon", type: "toggle", command: "rainbowneon" }
+            ],
+            visual: [
+                { label: "ESP Skeleton", type: "toggle", command: "espskeleton" },
+                { label: "ESP Box", type: "toggle", command: "espbox" },
+                { label: "ESP Snaplines", type: "toggle", command: "espsnaplines" },
+                { label: "ESP Health Bar", type: "toggle", command: "esphealthbar" },
+                { label: "ESP Name", type: "toggle", command: "espname" },
+                { label: "Night Vision", type: "toggle", command: "nightvision" }
+            ],
+            misc: [
+                { label: "Noclip", type: "toggle", command: "noclip" },
+                { label: "Freecam", type: "toggle", command: "freecam" },
+                { label: "Teleport Waypoint", type: "action", command: "tpwaypoint" },
+                { label: "Spawn Random Ped", type: "action", command: "spawnped" },
+                { label: "Clear Spam Props", type: "action", command: "clearprops" }
+            ],
+            settings: [
+                { label: "Theme: Halloween", type: "info" },
+                { label: "Version: 14.0", type: "info" },
+                { label: "DUI Mode: Active", type: "info" }
+            ]
+        };
+
+        // État des toggles
+        let toggleStates = {};
+        let currentCategory = 'player';
+        let menuVisible = false;
+
+        // ========================================
+        // COMMUNICATION AVEC LE LUA (DUI)
+        // ========================================
+
+        // Écouter les messages depuis le Lua
+        window.addEventListener('message', function(event) {
+            const data = event.data;
+            if (!data || !data.type) return;
+            
+            console.log('[ECLIPSE HTML] Message reçu:', data);
+            
+            if (data.type === 'toggle') {
+                menuVisible = data.show;
+                if (menuVisible) {
+                    document.body.classList.add('visible');
+                    setTimeout(() => {
+                        document.getElementById('menu-container').classList.add('visible');
+                    }, 50);
+                } else {
+                    document.getElementById('menu-container').classList.remove('visible');
+                    setTimeout(() => {
+                        document.body.classList.remove('visible');
+                    }, 300);
+                }
+            } else if (data.type === 'update') {
+                // Mise à jour d'une option depuis le Lua
+                if (data.option && data.value !== undefined) {
+                    toggleStates[data.option] = data.value;
+                    updateToggleDisplay(data.option, data.value);
+                }
+            }
+        });
+
+        // Envoyer une action au Lua
+        function sendToLua(action, params = {}) {
+            const payload = {
+                action: action,
+                params: params,
+                timestamp: Date.now()
+            };
+            
+            // Méthode 1: localStorage (polling Lua)
+            try {
+                localStorage.setItem('eclipse_action', JSON.stringify(payload));
+                console.log('[ECLIPSE HTML] Action envoyée (localStorage):', action);
+            } catch (e) {
+                console.error('[ECLIPSE HTML] Erreur localStorage:', e);
+            }
+            
+            // Méthode 2: console.log avec préfixe (détection Lua)
+            console.log('[ECLIPSE_LUA_ACTION]' + JSON.stringify(payload));
+        }
+
+        // ========================================
+        // GESTION DES CATÉGORIES
+        // ========================================
+
+        function loadCategory(categoryKey) {
+            currentCategory = categoryKey;
+            const options = menuData[categoryKey] || [];
+            
+            // Mettre à jour le titre
+            const titles = {
+                player: 'Player Options',
+                online: 'Online Options',
+                server: 'Server Options',
+                weapon: 'Weapon Options',
+                vehicle: 'Vehicle Options',
+                visual: 'Visual Options',
+                misc: 'Miscellaneous',
+                settings: 'Settings'
+            };
+            document.getElementById('panel-title').textContent = titles[categoryKey] || 'Options';
+            
+            // Afficher les options
+            const optionsList = document.getElementById('options-list');
+            optionsList.innerHTML = '';
+            
+            options.forEach((option, index) => {
+                const optionEl = document.createElement('div');
+                optionEl.className = 'option-item';
+                
+                const label = document.createElement('span');
+                label.className = 'option-label';
+                label.textContent = option.label;
+                optionEl.appendChild(label);
+                
+                if (option.type === 'toggle') {
+                    const toggle = document.createElement('div');
+                    toggle.className = 'toggle-switch';
+                    if (toggleStates[option.command]) {
+                        toggle.classList.add('active');
+                    }
+                    
+                    toggle.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        toggleStates[option.command] = !toggleStates[option.command];
+                        toggle.classList.toggle('active');
+                        sendToLua('toggle', { option: option.command, value: toggleStates[option.command] });
+                    });
+                    
+                    optionEl.appendChild(toggle);
+                } else if (option.type === 'action') {
+                    optionEl.addEventListener('click', () => {
+                        sendToLua('action', { option: option.command });
+                    });
+                } else if (option.type === 'info') {
+                    optionEl.style.cursor = 'default';
+                    optionEl.style.opacity = '0.7';
+                }
+                
+                optionsList.appendChild(optionEl);
+            });
+        }
+
+        function updateToggleDisplay(command, value) {
+            const toggles = document.querySelectorAll('.toggle-switch');
+            toggles.forEach(toggle => {
+                const parent = toggle.parentElement;
+                const label = parent.querySelector('.option-label').textContent;
+                const option = menuData[currentCategory].find(opt => opt.label === label);
+                if (option && option.command === command) {
+                    if (value) {
+                        toggle.classList.add('active');
+                    } else {
+                        toggle.classList.remove('active');
+                    }
+                }
+            });
+        }
+
+        // ========================================
+        // EVENT LISTENERS
+        // ========================================
+
+        // Navigation des catégories
+        document.querySelectorAll('.category-item').forEach(cat => {
+            cat.addEventListener('click', () => {
+                document.querySelectorAll('.category-item').forEach(c => c.classList.remove('active'));
+                cat.classList.add('active');
+                const category = cat.dataset.category;
+                loadCategory(category);
+                sendToLua('category', { category: category });
+            });
+        });
+
+        // ESC pour fermer
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && menuVisible) {
+                sendToLua('close');
+            }
+        });
+
+        // ========================================
+        // INITIALISATION
+        // ========================================
+
+        // Charger la catégorie Player par défaut
+        loadCategory('player');
+
+        // Message de démarrage
+        console.log('[ECLIPSE HTML] Interface DUI chargée et prête!');
+        console.log('[ECLIPSE HTML] Attendant connexion avec main.lua...');
+
+        // Notifier le Lua que le HTML est prêt
+        setTimeout(() => {
+            sendToLua('ready');
+        }, 500);
+    </script>
+</body>
+</html>
